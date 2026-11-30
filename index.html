@@ -410,18 +410,21 @@ footer { background: var(--parchment); padding: 32px 20px; text-align: center; f
         <div class="card">
           <h3>프롬프트에 담을 것</h3>
           <ul class="checks">
-            <li><b>누가 쓰나요?</b> 학년과 수준을 적습니다.</li>
-            <li><b>무엇으로 만드나요?</b> 첨부한 PDF 내용만 쓰라고 적습니다.</li>
-            <li><b>어떤 문제인가요?</b> 문제 유형과 개수를 정합니다.</li>
-            <li><b>답을 고르면?</b> 정답 표시와 해설을 어떻게 보여줄지 적습니다.</li>
-            <li><b>끝나면?</b> 점수와 다시 풀기 방법을 적습니다.</li>
-            <li><b>화면은?</b> 한 문제씩 보여줄지, 어떤 분위기인지 적습니다.</li>
+            <li><b>누가 쓰나요?</b> 학년과 수준을 적습니다. (예: 초등 5학년, 영어 기초)</li>
+            <li><b>어떤 방식인가요?</b> 원하는 퀴즈 형태를 적습니다. (예: 4지선다, 카드 짝맞추기, 스피드 퀴즈)</li>
+            <li><b>추가하고 싶은 점은?</b> 분위기나 재미 요소를 적습니다. (예: 게임처럼 신나게, 원어민 발음 듣기 추가)</li>
           </ul>
         </div>
         <div class="card">
           <div class="card-top"><div><h3>내 프롬프트</h3><span class="sub">여기에 쓰고 복사해서 Gemini에 붙여넣으세요.</span></div><button class="btn small line" type="button" data-copy="draft">복사</button></div>
-          <textarea class="draft" id="draft" aria-label="내 프롬프트" placeholder="첨부한 영어 PDF로 학습 퀴즈 웹앱을 만들어줘.&#10;&#10;- 대상:&#10;- 문제 유형과 개수:&#10;- 답을 고르면:&#10;- 끝나면:"></textarea>
+          <textarea class="draft" id="draft" aria-label="내 프롬프트" placeholder="방금 뽑은 단어들로 학습 퀴즈 웹앱을 만들어줘.&#10;- 대상: (예: 초등 5학년)&#10;- 방식: (예: 4지선다 퀴즈)&#10;- 분위기/기능: (예: 아기자기한 게임 느낌, 단어 발음 읽어주기)"></textarea>
         </div>
+      </div>
+
+      <div class="card">
+        <div class="card-top"><div><h3>'완벽한 프롬프트'를 대신 써달라고 하기</h3><span class="sub">아이디어를 고른 뒤, 아예 다음 창이나 캔버스에 붙여넣을 프롬프트 자체를 생성하게 하는 방식입니다.</span></div><button class="btn small line" type="button" data-copy="p12">복사</button></div>
+<pre class="prompt" id="p12">방금 뽑은 영어 단어들로 초등 [학년] 학생들이 좋아할 만한 퀴즈 웹앱을 만들려고 해.
+아이들이 지루해하지 않을 재미있는 퀴즈 게임 방식을 하나 추천하고, 그 웹앱을 바로 제작할 수 있도록 '복사해서 붙여넣기만 하면 되는 상세 프롬프트'를 코드 블록 안에 작성해 줘.</pre>
       </div>
 
       <div class="card locked" id="lock-box">
