@@ -113,12 +113,6 @@ section:nth-of-type(even) { background: var(--parchment); }
 .head h2 { font-weight: 800; font-size: 42px; line-height: 1.2; letter-spacing: -1px; }
 .head h2 .hl { color: #fff; font-weight: 800; }
 .head p { max-width: 34em; font-size: 19px; color: var(--on-dark-soft); }
-.ask-form { display: flex; flex-direction: column; gap: 12px; }
-textarea.ask-q { min-height: 140px; }
-.ask-a { display: flex; flex-direction: column; gap: 12px; border-top: 1px solid var(--hairline); padding-top: 16px; }
-.ask-text { white-space: pre-wrap; word-break: break-word; font-size: 17px; line-height: 1.75; }
-.ask-text.wait { color: #6e6e73; }
-.ask-text.fail { color: var(--wrong); }
 .keybox { max-width: 520px; }
 .keybox .field { flex: 1; min-width: 140px; text-align: left; }
 .keyval { flex: 1; min-width: 0; padding: 10px 16px; border-radius: 12px; background: rgba(255,255,255,0.12); color: #fff; font-family: var(--mono); font-size: 15px; word-break: break-all; user-select: all; }
@@ -733,29 +727,6 @@ footer { background: var(--parchment); padding: 32px 20px; text-align: center; f
     </div>
   </section>
 
-  <!-- AI에게 질문하기 (연수용 Gemini 키) -->
-  <section class="view" id="ask">
-    <div class="wrap">
-      <div class="head">
-        <svg class="ico big" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 10h32v22H22l-8 7v-7H8z"/><path d="M16 19h16M16 25h10"/></svg>
-        <div>
-          <h2><span class="hl">AI에게 물어보기</span></h2>
-          <p>연수 중에 궁금한 점을 Gemini에게 바로 물어보세요. 막힌 오류 메시지를 붙여넣어도 됩니다.</p>
-        </div>
-      </div>
-      <div class="card">
-        <form class="ask-form" id="ask-form" autocomplete="off">
-          <textarea class="draft ask-q" id="ask-q" aria-label="질문" placeholder="예) 앱스크립트에서 'Index 파일을 찾을 수 없습니다' 오류가 나요. 어떻게 고치나요?"></textarea>
-          <div class="row"><button class="btn" type="submit" id="ask-btn">물어보기</button><span class="sub">Ctrl+Enter로도 보낼 수 있어요.</span></div>
-        </form>
-        <div class="ask-a" id="ask-a" hidden>
-          <div class="card-top"><div><h3>Gemini 답변</h3></div><button class="btn small line" type="button" data-copy="ask-text">복사</button></div>
-          <div class="ask-text" id="ask-text"></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <footer>바이브코딩 교원 연수 자료</footer>
   </main>
 
@@ -876,34 +847,6 @@ footer { background: var(--parchment); padding: 32px 20px; text-align: center; f
       $("key-val").textContent = key; $("key-show").hidden = false; $("key-form").hidden = true; $("key-error").textContent = "";
     } else { $("key-error").textContent = "비밀번호가 맞지 않습니다. 강사에게 확인하세요."; $("key-pw").select(); }
   });
-
-  // 맨 아래 'AI에게 물어보기': 연수용 키로 Gemini를 바로 호출
-  var ASK_MODEL = "gemini-3.5-flash";
-  function ask() {
-    var q = $("ask-q").value.trim(), out = $("ask-text"), btn = $("ask-btn");
-    if (!q) { $("ask-q").focus(); return; }
-    var key = unmix(KEY_ENC, ENTER_PW);
-    btn.disabled = true; btn.textContent = "생각 중...";
-    $("ask-a").hidden = false; out.className = "ask-text wait"; out.textContent = "Gemini가 답을 쓰고 있어요...";
-    fetch("https://generativelanguage.googleapis.com/v1beta/models/" + ASK_MODEL + ":generateContent", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: "너는 바이브코딩 교원 연수의 도우미야. 질문하는 사람은 코딩을 잘 모르는 교사야. 한국어로 쉽고 친절하게, 필요한 만큼만 간단히 답해 줘. 마크다운 기호(**, #)는 쓰지 마." }] },
-        contents: [{ parts: [{ text: q }] }]
-      })
-    }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
-      .then(function (res) {
-        var parts = res.j.candidates && res.j.candidates[0] && res.j.candidates[0].content && res.j.candidates[0].content.parts;
-        var text = parts ? parts.map(function (p) { return p.text || ""; }).join("") : "";
-        if (!res.ok || !text) throw new Error((res.j.error && res.j.error.message) || "답변을 받지 못했어요.");
-        out.className = "ask-text"; out.textContent = text.replace(/\*\*/g, "");
-      })
-      .catch(function (err) { out.className = "ask-text fail"; out.textContent = "오류가 났어요. 잠시 후 다시 물어보세요.\n(" + err.message + ")"; })
-      .then(function () { btn.disabled = false; btn.textContent = "물어보기"; });
-  }
-  $("ask-form").addEventListener("submit", function (e) { e.preventDefault(); ask(); });
-  $("ask-q").addEventListener("keydown", function (e) { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); ask(); } });
 
   document.addEventListener("click", function (e) {
     var btn = e.target.closest("[data-copy]");
