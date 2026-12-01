@@ -113,6 +113,9 @@ section:nth-of-type(even) { background: var(--parchment); }
 .head h2 { font-weight: 800; font-size: 42px; line-height: 1.2; letter-spacing: -1px; }
 .head h2 .hl { color: #fff; font-weight: 800; }
 .head p { max-width: 34em; font-size: 19px; color: var(--on-dark-soft); }
+.keybox { max-width: 520px; }
+.keybox .field { flex: 1; min-width: 140px; text-align: left; }
+.keyval { flex: 1; min-width: 0; padding: 10px 16px; border-radius: 12px; background: rgba(255,255,255,0.12); color: #fff; font-family: var(--mono); font-size: 15px; word-break: break-all; user-select: all; }
 .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 4px; }
 
 .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; counter-reset: s; }
@@ -607,6 +610,15 @@ footer { background: var(--parchment); padding: 32px 20px; text-align: center; f
         <div>
           <h2><span class="hl">6. AI 기능 붙이기</span></h2>
           <p>4단계에서 만든 앱스크립트 웹앱에 5단계에서 받은 API 키로 Gemini를 연결합니다.</p>
+          <form class="row keybox" id="key-form" autocomplete="off">
+            <input class="field" id="key-pw" type="password" inputmode="numeric" aria-label="연수용 API 키 비밀번호" placeholder="비밀번호">
+            <button class="btn" type="submit">연수용 API 키 보기</button>
+          </form>
+          <div class="row keybox" id="key-show" hidden>
+            <code class="keyval" id="key-val"></code>
+            <button class="btn small" type="button" data-copy="key-val">복사</button>
+          </div>
+          <div class="error" id="key-error" role="alert"></div>
         </div>
       </div>
 
@@ -820,6 +832,22 @@ footer { background: var(--parchment); padding: 32px 20px; text-align: center; f
     document.body.removeChild(ta);
     return ok;
   }
+  // 6단계 연수용 API 키: 비밀번호로만 풀리게 섞어 둔 값 (연수 후 키 삭제 예정)
+  var KEY_ENC = "cGMcdlMKYHkHfmpAU3xQcmdkXF1bZwFfZ0hGVnNZCnV+WVtaWVd8RkdrSnRpeAsOc3VkdHA=";
+  function unmix(enc, pw) {
+    var raw = atob(enc), out = "";
+    for (var i = 0; i < raw.length; i++) out += String.fromCharCode(raw.charCodeAt(i) ^ pw.charCodeAt(i % pw.length));
+    return out;
+  }
+  $("key-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var pw = $("key-pw").value.trim();
+    var key = pw ? unmix(KEY_ENC, pw) : "";
+    if (/^AQ\.[A-Za-z0-9_-]+$/.test(key)) {
+      $("key-val").textContent = key; $("key-show").hidden = false; $("key-form").hidden = true; $("key-error").textContent = "";
+    } else { $("key-error").textContent = "비밀번호가 맞지 않습니다. 강사에게 확인하세요."; $("key-pw").select(); }
+  });
+
   document.addEventListener("click", function (e) {
     var btn = e.target.closest("[data-copy]");
     if (!btn) return;
